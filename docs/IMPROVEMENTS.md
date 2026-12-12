@@ -1,18 +1,20 @@
-# Project Auditing — TrialLarvelWithAI
+# Audit Findings, Validation & Improvements — TrialLarvelWithAI
+
+> Consolidated audit (Task 3), validation of the agents' results (Task 4) and the fixes with before/after comparison (Task 5). Per-category details are in the five `*_REPORT.md` files next to this one.
 
 **Application:** [inertiajs/pingcrm](https://github.com/inertiajs/pingcrm) @ `59c77d0` (MIT) — Laravel 11.41.3, Inertia 1.x + Vue 3, SQLite.
 **Audit date:** 2026-12-12 · **Branch audited:** `audit` (no application code changed — `git diff main -- app routes config database bootstrap resources tests phpunit.xml` is empty).
-**Method:** five project-scoped skills in [`.claude/skills/`](.claude/skills/README.md), each run by a separate read-only sub-agent, then every finding re-checked by hand against the code and, where possible, reproduced with a probe or measurement.
+**Method:** five project-scoped skills in [`.claude/skills/`](../.claude/skills/README.md), each run by a separate read-only sub-agent, then every finding re-checked by hand against the code and, where possible, reproduced with a probe or measurement.
 
 | Skill | Category | Detailed report |
 |---|---|---|
-| `laravel-security` | Security Audit | [docs/SECURITY_REPORT.md](docs/SECURITY_REPORT.md) |
-| `laravel-performance-audit` | Performance Audit | [docs/PERFORMANCE_REPORT.md](docs/PERFORMANCE_REPORT.md) |
-| `eloquent-performance` | Database Optimization | [docs/DATABASE_REPORT.md](docs/DATABASE_REPORT.md) |
-| `laravel-conventions` | Code Review & Architecture | [docs/CODE_REVIEW_REPORT.md](docs/CODE_REVIEW_REPORT.md) |
-| `laravel-testing` | Testing & QA | [docs/TESTING_REPORT.md](docs/TESTING_REPORT.md) |
+| `laravel-security` | Security Audit | [docs/SECURITY_REPORT.md](SECURITY_REPORT.md) |
+| `laravel-performance-audit` | Performance Audit | [docs/PERFORMANCE_REPORT.md](PERFORMANCE_REPORT.md) |
+| `eloquent-performance` | Database Optimization | [docs/DATABASE_REPORT.md](DATABASE_REPORT.md) |
+| `laravel-conventions` | Code Review & Architecture | [docs/CODE_REVIEW_REPORT.md](CODE_REVIEW_REPORT.md) |
+| `laravel-testing` | Testing & QA | [docs/TESTING_REPORT.md](TESTING_REPORT.md) |
 
-Raw evidence (scripts, probe output, benchmarks, query plans, `composer audit` JSON): [`docs/evidence/before/`](docs/evidence/before/).
+Raw evidence (scripts, probe output, benchmarks, query plans, `composer audit` JSON): [`docs/evidence/before/`](evidence/before/).
 
 ---
 
@@ -128,4 +130,4 @@ Fixes are applied on branch `fix/audit-top-5` (one commit per fix). Expected res
 | F4 | S3 `Model::unguard()` → deliberate `$fillable` | Security (Mass Assignment) / Code Review | `Model::isUnguarded()` false; `owner`/`account_id` not mass-assignable; all tests green |
 | F5 | D1 + P1 Composite indexes + lean dropdown query | Database / Performance | EXPLAIN: temp B-tree gone; scaled `/contacts` DB ms ↓; dropdown query selects only `id,name` |
 
-Before/after results: see [docs/IMPROVEMENTS.md](docs/IMPROVEMENTS.md).
+Before/after results: see **Part 4** below (added on branch `fix/audit-top-5`).
