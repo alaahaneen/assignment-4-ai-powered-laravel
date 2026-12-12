@@ -1,4 +1,7 @@
-# TrialLarvelWithAI — AI-assisted Laravel audit
+# assignment-4-ai-powered-laravel
+Assignment 4 - AI-Powered Laravel Project Auditing
+
+## TrialLarvelWithAI — AI-assisted Laravel audit
 
 A test-bed for auditing a real open-source Laravel app with AI agents and Claude Code skills.
 The application is [inertiajs/pingcrm](https://github.com/inertiajs/pingcrm) (MIT; Laravel 11, Inertia + Vue 3, SQLite):
