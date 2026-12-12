@@ -131,3 +131,80 @@ Fixes are applied on branch `fix/audit-top-5` (one commit per fix). Expected res
 | F5 | D1 + P1 Composite indexes + lean dropdown query | Database / Performance | EXPLAIN: temp B-tree gone; scaled `/contacts` DB ms ↓; dropdown query selects only `id,name` |
 
 Before/after results: see **Part 4** below (added on branch `fix/audit-top-5`).
+
+---
+
+## Part 4 — Fixes applied and before/after comparison (Task 5)
+
+Branch **`fix/audit-top-5`** (branched from `audit`). One commit per fix, plus three follow-up commits that came from re-running the skills on the fixed code:
+
+| Commit | Fix | Files |
+|---|---|---|
+| `3599805` F3a | Test DB isolated (`sqlite :memory:`) | `phpunit.xml` |
+| `940e3cd` F1 | Route-model binding scoped to the user's account (shared trait replaces 3 duplicated methods) | `app/Models/Concerns/ResolvesRouteBindingWithinAccount.php`, `Contact.php`, `Organization.php`, `User.php` |
+| `9d9b481` F2 | `UserPolicy`: owner-only user management, owner flag only by owners, no self-delete | `app/Policies/UserPolicy.php`, `UsersController.php` |
+| `f08c9f8` F4 | `Model::unguard()` removed; deliberate `$fillable`; `owner`/`account_id` never mass assignable | `AppServiceProvider.php`, all 4 models, `UsersController.php` |
+| `208c5cf` F5 | Composite indexes for list sorting; dropdown selects `id,name`; `with('organization:id,name')` | new migration, `ContactsController.php` |
+| `ba90d72` F2b | *From re-audit:* owners cannot demote themselves (a sole owner could lock the account) | `UserPolicy.php` |
+| `43bc399` F3b | *From re-audit:* `TestCase` refuses non-test DBs; list/dropdown + cross-tenant `organization_id` tests; MySQL-safe query test | `tests/` |
+| `d0d98a9` F5b | *From re-audit:* dropdown built from plain rows (`toBase()`), no model per organization | `ContactsController.php` |
+
+New regression tests: `TenantIsolationTest` (17), `UserManagementAuthorizationTest` (11), `MassAssignmentTest` (5), `ListQueryPerformanceTest` (3). Each was run against the **old** code as well: the denied/after cases fail there and pass on the fix branch (the few that pass on old code are the "allowed" cases and the latent mass-assignment case — expected).
+
+### 4.1 Before vs after
+
+![Before vs after comparison](images/before-after.png)
+
+*Measured with the same, unchanged scripts before and after ([`evidence/before/bench.php`](evidence/before/bench.php), [`evidence/before/probe.php`](evidence/before/probe.php)) on fresh copies of the same database. Chart source: [`evidence/after/make_chart.py`](evidence/after/make_chart.py).*
+
+| Fix | Metric | Before (`audit`) | After (`fix/audit-top-5`) | Result |
+|---|---|---|---|---|
+| F1 | Evil-Corp owner → `GET /contacts/1/edit` | **200** (PII returned) | **404** | ✅ |
+| F1 | → `PUT /contacts/1` (rename) | 303, renamed to `PWNED` | **404**, unchanged | ✅ |
+| F1 | → `DELETE /organizations/{acme}` | 303, soft-deleted | **404**, untouched | ✅ |
+| F1 | → `GET /users/1/edit` | 200 | **404** | ✅ |
+| F1 | → `PUT /users/1` with new password | 303, **attacker logs in as John** | **404**, password unchanged | ✅ |
+| F2 | Non-owner → `POST /users` (owner=1) | 302, owner created | **403** | ✅ |
+| F2 | Non-owner → `PUT /users/{self}` (owner=1) | 303, **became owner** | **403**, still non-owner | ✅ |
+| F2b | Sole owner → demote self | 302, account left with 0 owners *(found by re-audit)* | **403** | ✅ |
+| F3 | `php artisan test` effect on dev DB | **DB wiped** (seed data lost) | SHA-1 `0701d78e…` unchanged | ✅ |
+| F3 | Exported `DB_DATABASE=<real file>` + tests | DB wiped | **Refused** by `TestCase` guard, file unchanged | ✅ |
+| F3 | Test suite | 9 tests / 176 assertions, 2 of 27 routes | **45 tests / 282 assertions**, 18+ of 27 routes; allowed+denied pairs | ✅ |
+| F4 | `Model::isUnguarded()` | `true` | `false` | ✅ |
+| F4 | `new User(['owner'=>true,'account_id'=>999])` | both set | both ignored | ✅ |
+| F5 | Contacts list plan (50k contacts) | `SEARCH …account_id_index` + **`USE TEMP B-TREE FOR ORDER BY`** | `SEARCH contacts_account_name_index` (no sort) | ✅ |
+| F5 | Contacts page SQL (50k) | 4.84 ms | **0.14 ms** (35×) | ✅ |
+| F5 | `/contacts` p50 response (50k) | 7.35 ms (DB 6.39) | **3.84 ms** (DB 2.75) | ✅ |
+| F5b | `/contacts/create` p50 response (5k orgs) | 28.43 ms, peak 40 MB | **3.71 ms**, peak 32 MB | ✅ |
+| F5 | Contacts **search with no match** (SQL, 50k) | 17.4 ms | **32.1 ms** | ⚠️ regression (see 4.3) |
+| F5 | Contacts search, common term (SQL, 50k) | 16.8 ms | 5.0 ms | ✅ |
+| — | Seed-size pages (100 rows) | 0.5–1.3 ms | 0.5–1.1 ms | no change (expected) |
+| — | Queries per page / N+1 | 1–4, no repeats | 1–4, no repeats | unchanged |
+| — | PHPStan (project level 1) | No errors | No errors | unchanged |
+
+Raw outputs: [`evidence/before/`](evidence/before/) vs [`evidence/after/`](evidence/after/) (`benchmark.md`, `*-probe.md`, `explain.md`, `tests.txt`, `search-check.txt`).
+App still works end-to-end for the owner after the fixes: [screenshots/02-after-fix-contact-edit.jpg](screenshots/02-after-fix-contact-edit.jpg), [screenshots/03-after-fix-users.jpg](screenshots/03-after-fix-users.jpg).
+
+### 4.2 Re-running the skills on the fixed code
+
+The same skills were run again by fresh read-only agents, briefed to **try to reproduce** each original finding (and look for bypasses) — not to confirm the fix.
+
+| Skill | Original finding | Reproduced after fix? | Notes |
+|---|---|---|---|
+| `laravel-security` | S1 cross-tenant IDOR | **No** — 24/24 cross-tenant requests → 404 | Tried `1 OR 1=1`, `01`, `1.0`, trashed records, restore routes, guests |
+| `laravel-security` | S2 privilege escalation | **No** — all → 403 | Owner flag as `1/true/"on"/"yes"/["1"]`, JSON, `_method` spoofing, query vs body |
+| `laravel-security` | S3 mass assignment | **No** | `account_id` injected into contact/org/user writes → ignored |
+| `laravel-security` | *New:* sole owner can self-demote → lock-out | Found → **fixed in F2b** | |
+| `laravel-testing` | T1 tests wipe DB | **No** with defaults; **yes** with exported `DB_DATABASE` or cached config | → **fixed in F3b** (guard) |
+| `laravel-testing` | T2 thin suite | **Partly** — list/dropdown unscoping mutations survived; query test SQLite-only (CI is MySQL) | → **fixed in F3b** |
+| `eloquent-performance` | D1 temp-B-tree sorting | **No** (index used) | Contacts search regression found (4.3) |
+| `laravel-performance-audit` | P1 dropdown | **Partly** — DB cheaper, but response time unchanged (cost was model hydration) | → **fixed in F5b** (28 → 3.7 ms); payload still 151 KB |
+| `eloquent-performance` | N+1 | Still none | |
+
+### 4.3 Honest limitations / residual items
+
+- **Search trade-off (F5):** with the new `(account_id,last_name,first_name)` index SQLite walks the index in sort order for searches too; a rare/no-match search over 50k contacts went 17 → 32 ms while common-term searches got faster (17 → 5 ms) and the plain list got 35× faster. Leading-wildcard `LIKE` cannot be indexed either way; the real fix is full-text search (SQLite FTS5 / Scout). Plans differ on MySQL/Postgres — re-check there.
+- **Dropdown payload:** still 151 KB at 5,000 organizations (it is the list itself). Follow-up: async type-ahead organization search.
+- **Pagination `count(*)`** still scans the account's rows (~2.7 ms at 50k); `simplePaginate()` or a covering index with `deleted_at` would remove it.
+- `organizations_account_id_index` is now redundant (keep `contacts_account_id_index` — the count query needs it).
+- **Not fixed (out of the 5):** S4 trusted proxies `'*'`, S5 public/unbounded Glide endpoint (500 on missing file), S6 password policy, S7 dependency advisories (`composer update`), T3 Inertia error pages, C1 Form Requests. UI still shows "Create User" to non-owners (server now returns 403).

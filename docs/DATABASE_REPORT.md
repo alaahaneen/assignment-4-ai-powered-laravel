@@ -1,5 +1,7 @@
 # Database Report
 
+> These are the **baseline (pre-fix)** audit results. Validation, prioritisation, the 5 fixes and the before/after re-audit are in [IMPROVEMENTS.md](IMPROVEMENTS.md).
+
 **Skill:** [`eloquent-performance`](../.claude/skills/eloquent-performance/SKILL.md) · **Scope:** N+1 queries, Indexing, Eloquent queries
 **Target:** `audit` branch (unchanged) · **DB:** SQLite · **Mode:** read-only agent (query log per route, `EXPLAIN QUERY PLAN`, scratch copies up to 200k rows) + manual verification
 

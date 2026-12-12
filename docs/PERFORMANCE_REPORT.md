@@ -1,5 +1,7 @@
 # Performance Report
 
+> These are the **baseline (pre-fix)** audit results. Validation, prioritisation, the 5 fixes and the before/after re-audit are in [IMPROVEMENTS.md](IMPROVEMENTS.md).
+
 **Skill:** [`laravel-performance-audit`](../.claude/skills/laravel-performance-audit/SKILL.md) · **Scope:** Response time, Caching, Resource consumption
 **Target:** `audit` branch (unchanged) · **Mode:** read-only agent (static) + in-process benchmark harness
 

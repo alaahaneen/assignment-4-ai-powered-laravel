@@ -1,5 +1,7 @@
 # Security Report
 
+> These are the **baseline (pre-fix)** audit results. Validation, prioritisation, the 5 fixes and the before/after re-audit are in [IMPROVEMENTS.md](IMPROVEMENTS.md).
+
 **Skill:** [`laravel-security`](../.claude/skills/laravel-security/SKILL.md) · **Scope:** SQL Injection, XSS, CSRF, Authorization, Mass Assignment (+ auth/session, uploads, dependencies)
 **Target:** `audit` branch (unchanged upstream PingCRM, Laravel 11.41.3) · **Mode:** read-only agent + manual verification + HTTP probes against a *copy* of the DB
 

@@ -1,5 +1,7 @@
 # Testing & QA Report
 
+> These are the **baseline (pre-fix)** audit results. Validation, prioritisation, the 5 fixes and the before/after re-audit are in [IMPROVEMENTS.md](IMPROVEMENTS.md).
+
 **Skill:** [`laravel-testing`](../.claude/skills/laravel-testing/SKILL.md) · **Scope:** Functional testing, Edge cases, Error handling
 **Target:** `audit` branch (unchanged) · **Runner:** PHPUnit 11 (project default — not switched to Pest) · **Coverage driver:** none installed → route-to-test matrix built by hand
 

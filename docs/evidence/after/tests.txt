@@ -1,0 +1,4 @@
+  Tests:    45 passed (282 assertions)
+  Duration: 0.42s
+
+dev DB sha1 before/after test run: 0701d78ed7bf / 0701d78ed7bf

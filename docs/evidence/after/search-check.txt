@@ -1,0 +1,4 @@
+scaled search 'zzzz': 17.44 ms
+scaled search 'Last1': 16.84 ms
+final-scaled search 'zzzz': 32.14 ms
+final-scaled search 'Last1': 4.98 ms
