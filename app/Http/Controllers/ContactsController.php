@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Contact;
+use Illuminate\Support\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
@@ -18,7 +19,7 @@ class ContactsController extends Controller
         return Inertia::render('Contacts/Index', [
             'filters' => Request::all('search', 'trashed'),
             'contacts' => Auth::user()->account->contacts()
-                ->with('organization')
+                ->with('organization:id,name')
                 ->orderByName()
                 ->filter(Request::only('search', 'trashed'))
                 ->paginate(10)
@@ -37,12 +38,7 @@ class ContactsController extends Controller
     public function create(): Response
     {
         return Inertia::render('Contacts/Create', [
-            'organizations' => Auth::user()->account
-                ->organizations()
-                ->orderBy('name')
-                ->get()
-                ->map
-                ->only('id', 'name'),
+            'organizations' => $this->organizationOptions(),
         ]);
     }
 
@@ -85,11 +81,7 @@ class ContactsController extends Controller
                 'postal_code' => $contact->postal_code,
                 'deleted_at' => $contact->deleted_at,
             ],
-            'organizations' => Auth::user()->account->organizations()
-                ->orderBy('name')
-                ->get()
-                ->map
-                ->only('id', 'name'),
+            'organizations' => $this->organizationOptions(),
         ]);
     }
 
@@ -128,5 +120,18 @@ class ContactsController extends Controller
         $contact->restore();
 
         return Redirect::back()->with('success', 'Contact restored.');
+    }
+
+    /**
+     * Organization dropdown for the contact form: only the two columns the
+     * select renders, read in index order (organizations_account_name_index).
+     */
+    private function organizationOptions(): Collection
+    {
+        return Auth::user()->account->organizations()
+            ->orderBy('name')
+            ->get(['id', 'name'])
+            ->map
+            ->only('id', 'name');
     }
 }
