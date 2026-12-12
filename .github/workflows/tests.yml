@@ -3,10 +3,10 @@ name: tests
 on:
   push:
     branches:
-      - master
+      - main
+      - audit
+      - 'fix/**'
   pull_request:
-  schedule:
-    - cron: '0 0 * * *'
 
 jobs:
   test:
@@ -31,6 +31,11 @@ jobs:
 
     runs-on: ${{ matrix.operating-system }}
 
+    # The Laravel application lives in app/; tests/ sits next to it at the repo root.
+    defaults:
+      run:
+        working-directory: app
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -53,7 +58,7 @@ jobs:
         uses: actions/cache@v3
         with:
           path: ${{ steps.composer-cache.outputs.dir }}
-          key: ${{ runner.os }}-composer-${{ hashFiles('composer.lock') }}
+          key: ${{ runner.os }}-composer-${{ hashFiles('app/composer.lock') }}
           restore-keys: ${{ runner.os }}-composer-
 
       - name: Install composer dependencies

@@ -1,5 +1,7 @@
 # Code Review & Architecture Report
 
+> File paths in this report are relative to the Laravel root — `app/` in this repository (e.g. `app/Models/Contact.php` → `app/app/Models/Contact.php`).
+
 > These are the **baseline (pre-fix)** audit results. Validation, prioritisation, the 5 fixes and the before/after re-audit are in [IMPROVEMENTS.md](IMPROVEMENTS.md).
 
 **Skill:** [`laravel-conventions`](../.claude/skills/laravel-conventions/SKILL.md) (+ [`reference/antipatterns.md`](../.claude/skills/laravel-conventions/reference/antipatterns.md)) · **Scope:** Clean Code, SOLID, Laravel Best Practices

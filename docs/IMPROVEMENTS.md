@@ -1,5 +1,7 @@
 # Audit Findings, Validation & Improvements — TrialLarvelWithAI
 
+> File paths in this report are relative to the Laravel root — `app/` in this repository (e.g. `app/Models/Contact.php` → `app/app/Models/Contact.php`).
+
 > Consolidated audit (Task 3), validation of the agents' results (Task 4) and the fixes with before/after comparison (Task 5). Per-category details are in the five `*_REPORT.md` files next to this one.
 
 **Application:** [inertiajs/pingcrm](https://github.com/inertiajs/pingcrm) @ `59c77d0` (MIT) — Laravel 11.41.3, Inertia 1.x + Vue 3, SQLite.

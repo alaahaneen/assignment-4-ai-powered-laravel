@@ -1,5 +1,7 @@
 # Performance Report
 
+> File paths in this report are relative to the Laravel root — `app/` in this repository (e.g. `app/Models/Contact.php` → `app/app/Models/Contact.php`).
+
 > These are the **baseline (pre-fix)** audit results. Validation, prioritisation, the 5 fixes and the before/after re-audit are in [IMPROVEMENTS.md](IMPROVEMENTS.md).
 
 **Skill:** [`laravel-performance-audit`](../.claude/skills/laravel-performance-audit/SKILL.md) · **Scope:** Response time, Caching, Resource consumption
