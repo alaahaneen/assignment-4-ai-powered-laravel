@@ -9,8 +9,9 @@ use App\Models\User;
  *
  * - Owners manage every user of their account.
  * - Non-owners may list users and edit their own profile only.
- * - Only owners may grant or revoke the owner role.
- * - Nobody may delete their own account (prevents locking the account out).
+ * - Only owners may grant or revoke the owner role, and never their own
+ *   (an owner demoting themselves could leave the account with no owner).
+ * - Nobody may delete their own account (same lock-out reason).
  *
  * Cross-account access is already impossible: route-model binding only
  * resolves users of the authenticated user's account (see
@@ -35,7 +36,7 @@ class UserPolicy
 
     public function changeOwnerFlag(User $actor, User $user): bool
     {
-        return $this->sameAccount($actor, $user) && $actor->owner;
+        return $this->sameAccount($actor, $user) && $actor->owner && ! $actor->is($user);
     }
 
     public function delete(User $actor, User $user): bool

@@ -122,6 +122,27 @@ class UserManagementAuthorizationTest extends TestCase
         $this->assertNotSoftDeleted($this->colleague);
     }
 
+    public function test_owner_cannot_demote_themselves(): void
+    {
+        // Found by the post-fix security re-audit: a sole owner demoting
+        // themselves left the account with nobody able to manage users.
+        $this->actingAs($this->owner)
+            ->put("/users/{$this->owner->id}", $this->payload($this->owner, ['owner' => '0']))
+            ->assertForbidden();
+
+        $this->assertTrue($this->owner->fresh()->owner);
+    }
+
+    public function test_owner_can_still_edit_own_profile(): void
+    {
+        $this->actingAs($this->owner)
+            ->put("/users/{$this->owner->id}", $this->payload($this->owner, ['first_name' => 'Renamed']))
+            ->assertRedirect();
+
+        $this->assertSame('Renamed', $this->owner->fresh()->first_name);
+        $this->assertTrue($this->owner->fresh()->owner);
+    }
+
     public function test_nobody_can_delete_their_own_account(): void
     {
         $this->actingAs($this->owner)->delete("/users/{$this->owner->id}")->assertForbidden();
