@@ -91,7 +91,9 @@ class UserManagementAuthorizationTest extends TestCase
             ->put("/users/{$this->colleague->id}", $this->payload($this->colleague, ['password' => 'hijacked']))
             ->assertForbidden();
 
-        $this->assertFalse(auth()->guard()->getProvider()->validateCredentials($this->colleague->fresh(), ['password' => 'hijacked']));
+        $provider = auth()->guard()->getProvider();
+        $this->assertFalse($provider->validateCredentials($this->colleague->fresh(), ['password' => 'hijacked']));
+        $this->assertTrue($provider->validateCredentials($this->colleague->fresh(), ['password' => 'password']), 'Original (factory) password must still work.');
     }
 
     public function test_owner_can_promote_a_colleague(): void

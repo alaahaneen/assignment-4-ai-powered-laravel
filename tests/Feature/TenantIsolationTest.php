@@ -106,6 +106,33 @@ class TenantIsolationTest extends TestCase
         ), 'Foreign owner password must not be changed (account takeover).');
     }
 
+    public function test_list_pages_and_dropdown_never_show_another_accounts_records(): void
+    {
+        // Added after the post-fix testing re-audit: unscoping these queries
+        // (mutations M10, M13-M15) previously left the suite green.
+        $this->actingAs($this->user);
+
+        $this->get('/contacts?trashed=with')->assertOk()->assertDontSee('Victim');
+        $this->get('/organizations?trashed=with')->assertOk()->assertDontSee('Victim Org');
+        $this->get('/users?trashed=with')->assertOk()->assertDontSee('victim-owner@evil.test');
+        $this->get('/contacts/create')->assertOk()->assertDontSee('Victim Org');
+    }
+
+    public function test_contact_cannot_be_linked_to_another_accounts_organization(): void
+    {
+        $this->actingAs($this->user)
+            ->post('/contacts', ['first_name' => 'Jane', 'last_name' => 'Roe', 'organization_id' => $this->foreignOrganization->id])
+            ->assertInvalid('organization_id');
+
+        $own = Contact::factory()->create(['account_id' => $this->user->account_id]);
+
+        $this->actingAs($this->user)
+            ->put("/contacts/{$own->id}", ['first_name' => 'Jane', 'last_name' => 'Roe', 'organization_id' => $this->foreignOrganization->id])
+            ->assertInvalid('organization_id');
+
+        $this->assertNotEquals($this->foreignOrganization->id, $own->fresh()->organization_id);
+    }
+
     public function test_records_of_own_account_are_still_reachable(): void
     {
         $contact = Contact::factory()->create(['account_id' => $this->user->account_id]);

@@ -20,6 +20,10 @@ class ListQueryPerformanceTest extends TestCase
 
     private function queryPlan(string $sql): string
     {
+        if (DB::connection()->getDriverName() !== 'sqlite') {
+            $this->markTestSkipped('EXPLAIN QUERY PLAN assertions are SQLite-specific (CI runs MySQL).');
+        }
+
         return collect(DB::select('EXPLAIN QUERY PLAN '.$sql, [1]))->pluck('detail')->implode(' | ');
     }
 
@@ -52,9 +56,11 @@ class ListQueryPerformanceTest extends TestCase
                 ->component('Contacts/Create')
                 ->has('organizations', 3, fn (Assert $org) => $org->hasAll(['id', 'name'])->etc()));
 
-        $dropdownQuery = collect(DB::getQueryLog())->pluck('query')
-            ->first(fn ($sql) => str_contains($sql, 'from "organizations"'));
+        // Driver-agnostic: strip identifier quoting (" on SQLite/Postgres, ` on MySQL).
+        $queries = collect(DB::getQueryLog())->pluck('query')->map(fn ($sql) => str_replace(['"', '`'], '', $sql));
+        $dropdownQuery = $queries->first(fn ($sql) => str_contains($sql, 'from organizations') && str_contains($sql, 'order by name'));
 
-        $this->assertStringStartsWith('select "id", "name" from "organizations"', $dropdownQuery);
+        $this->assertNotNull($dropdownQuery, 'Dropdown query not found.');
+        $this->assertStringStartsWith('select id, name from organizations', $dropdownQuery);
     }
 }
