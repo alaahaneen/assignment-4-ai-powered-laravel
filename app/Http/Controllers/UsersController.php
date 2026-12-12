@@ -36,11 +36,15 @@ class UsersController extends Controller
 
     public function create(): Response
     {
+        $this->authorize('create', User::class);
+
         return Inertia::render('Users/Create');
     }
 
     public function store(): RedirectResponse
     {
+        $this->authorize('create', User::class);
+
         Request::validate([
             'first_name' => ['required', 'max:50'],
             'last_name' => ['required', 'max:50'],
@@ -64,6 +68,8 @@ class UsersController extends Controller
 
     public function edit(User $user): Response
     {
+        $this->authorize('update', $user);
+
         return Inertia::render('Users/Edit', [
             'user' => [
                 'id' => $user->id,
@@ -79,6 +85,12 @@ class UsersController extends Controller
 
     public function update(User $user): RedirectResponse
     {
+        $this->authorize('update', $user);
+
+        if (Request::boolean('owner') !== $user->owner) {
+            $this->authorize('changeOwnerFlag', $user);
+        }
+
         if (App::environment('demo') && $user->isDemoUser()) {
             return Redirect::back()->with('error', 'Updating the demo user is not allowed.');
         }
@@ -107,6 +119,8 @@ class UsersController extends Controller
 
     public function destroy(User $user): RedirectResponse
     {
+        $this->authorize('delete', $user);
+
         if (App::environment('demo') && $user->isDemoUser()) {
             return Redirect::back()->with('error', 'Deleting the demo user is not allowed.');
         }
@@ -118,6 +132,8 @@ class UsersController extends Controller
 
     public function restore(User $user): RedirectResponse
     {
+        $this->authorize('restore', $user);
+
         $user->restore();
 
         return Redirect::back()->with('success', 'User restored.');
