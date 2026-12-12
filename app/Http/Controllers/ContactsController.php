@@ -3,8 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Contact;
-use Illuminate\Support\Collection;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\Support\Facades\Request;
@@ -124,14 +124,15 @@ class ContactsController extends Controller
 
     /**
      * Organization dropdown for the contact form: only the two columns the
-     * select renders, read in index order (organizations_account_name_index).
+     * select renders, fetched as plain rows (toBase) so no Eloquent model is
+     * hydrated per organization.
      */
     private function organizationOptions(): Collection
     {
         return Auth::user()->account->organizations()
             ->orderBy('name')
+            ->toBase()
             ->get(['id', 'name'])
-            ->map
-            ->only('id', 'name');
+            ->map(fn (object $organization) => ['id' => $organization->id, 'name' => $organization->name]);
     }
 }

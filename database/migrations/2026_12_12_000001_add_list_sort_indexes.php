@@ -20,7 +20,7 @@ return new class extends Migration
         });
 
         Schema::table('organizations', function (Blueprint $table) {
-            // OrganizationsController::index() and the contact form dropdown: ORDER BY name
+            // OrganizationsController::index(): WHERE account_id = ? ORDER BY name LIMIT 10
             $table->index(['account_id', 'name'], 'organizations_account_name_index');
         });
     }
