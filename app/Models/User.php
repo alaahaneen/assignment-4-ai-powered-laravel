@@ -19,12 +19,18 @@ class User extends Authenticatable
     /**
      * The attributes that are mass assignable.
      *
+     * Privileged attributes are deliberately NOT fillable:
+     * - account_id: set through the Account relationship;
+     * - owner: set explicitly, only after UserPolicy::changeOwnerFlag passes.
+     *
      * @var array<int, string>
      */
     protected $fillable = [
-        'name',
+        'first_name',
+        'last_name',
         'email',
         'password',
+        'photo_path',
     ];
 
     /**

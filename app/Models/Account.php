@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Account extends Model
 {
+    protected $fillable = ['name'];
+
     public function users(): HasMany
     {
         return $this->hasMany(User::class);

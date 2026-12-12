@@ -14,6 +14,16 @@ class Contact extends Model
     use SoftDeletes;
     use ResolvesRouteBindingWithinAccount;
 
+    /**
+     * account_id is deliberately not fillable: it is always set through
+     * the Account relationship (Auth::user()->account->contacts()).
+     * organization_id is validated against the user's account before use.
+     */
+    protected $fillable = [
+        'organization_id', 'first_name', 'last_name', 'email', 'phone',
+        'address', 'city', 'region', 'country', 'postal_code',
+    ];
+
     public function organization(): BelongsTo
     {
         return $this->belongsTo(Organization::class);

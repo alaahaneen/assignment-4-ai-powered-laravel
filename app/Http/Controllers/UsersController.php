@@ -54,14 +54,16 @@ class UsersController extends Controller
             'photo' => ['nullable', 'image'],
         ]);
 
-        Auth::user()->account->users()->create([
+        $user = new User([
             'first_name' => Request::get('first_name'),
             'last_name' => Request::get('last_name'),
             'email' => Request::get('email'),
             'password' => Request::get('password'),
-            'owner' => Request::get('owner'),
             'photo_path' => Request::file('photo') ? Request::file('photo')->store('users') : null,
         ]);
+        $user->owner = Request::boolean('owner'); // not mass assignable; create is owner-only (UserPolicy)
+
+        Auth::user()->account->users()->save($user);
 
         return Redirect::route('users')->with('success', 'User created.');
     }
@@ -104,7 +106,9 @@ class UsersController extends Controller
             'photo' => ['nullable', 'image'],
         ]);
 
-        $user->update(Request::only('first_name', 'last_name', 'email', 'owner'));
+        $user->fill(Request::only('first_name', 'last_name', 'email'));
+        $user->owner = Request::boolean('owner'); // a change was authorized above (changeOwnerFlag)
+        $user->save();
 
         if (Request::file('photo')) {
             $user->update(['photo_path' => Request::file('photo')->store('users')]);
