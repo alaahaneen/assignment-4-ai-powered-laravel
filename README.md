@@ -1,6 +1,8 @@
 # assignment-4-ai-powered-laravel
 Assignment 4 - AI-Powered Laravel Project Auditing
 
+**GitHub repository:** https://github.com/alaahaneen/assignment-4-ai-powered-laravel
+
 An open-source Laravel application audited with AI agents and Claude Code skills, then fixed and re-audited.
 The application is [inertiajs/pingcrm](https://github.com/inertiajs/pingcrm) (MIT; Laravel 11 backend, Inertia + Vue 3 frontend, SQLite):
 multi-tenant accounts, users with owner/user roles, organizations ↔ contacts (Eloquent relationships), authentication, authorization, CRUD and a working UI.
