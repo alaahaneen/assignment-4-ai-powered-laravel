@@ -1,3 +1,8 @@
+# assignment-4-ai-powered-laravel
+Assignment 4 - AI-Powered Laravel Project Auditing
+
+> Application code below is [inertiajs/pingcrm](https://github.com/inertiajs/pingcrm) (MIT, see `LICENSE.md`). Audit work lives on branches `audit` and `fix/audit-top-5`.
+
 # Ping CRM
 
 A demo application to illustrate how Inertia.js works.
