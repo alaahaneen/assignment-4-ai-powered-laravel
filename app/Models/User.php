@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\ResolvesRouteBindingWithinAccount;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -13,6 +14,7 @@ use Laravel\Sanctum\HasApiTokens;
 class User extends Authenticatable
 {
     use HasApiTokens, HasFactory, Notifiable, SoftDeletes;
+    use ResolvesRouteBindingWithinAccount;
 
     /**
      * The attributes that are mass assignable.
@@ -46,11 +48,6 @@ class User extends Authenticatable
             'owner' => 'boolean',
             'email_verified_at' => 'datetime',
         ];
-    }
-
-    public function resolveRouteBinding($value, $field = null)
-    {
-        return $this->where($field ?? 'id', $value)->withTrashed()->firstOrFail();
     }
 
     public function account(): BelongsTo
